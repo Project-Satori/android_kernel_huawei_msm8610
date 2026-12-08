@@ -579,8 +579,6 @@ static int cyttsp4_si_data_offsets(struct cyttsp4_core_data *cd)
 
 	si->si_ofs.map_sz = merge_bytes(si->si_data.map_szh,
 			si->si_data.map_szl);
-	si->si_ofs.map_sz = merge_bytes(si->si_data.map_szh,
-			si->si_data.map_szl);
 	si->si_ofs.cydata_ofs = merge_bytes(si->si_data.cydata_ofsh,
 			si->si_data.cydata_ofsl);
 	si->si_ofs.test_ofs = merge_bytes(si->si_data.test_ofsh,
