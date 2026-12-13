@@ -110,14 +110,19 @@ static void cyttsp4_get_mt_touches(struct cyttsp4_mt_data *md, int num_cur_rec)
 
 	for (i = 0; i < num_cur_rec; i++) {
 		cyttsp4_get_touch_record(md->ttsp, i, tch.abs);
+		// foreach any point, point->abs descriptor
 
 		/* Discard proximity event */
+		// check descriptor: isFrom proximity OBJECT?
 		if (tch.abs[CY_TCH_O] == CY_OBJ_PROXIMITY) {
 			tp_log_debug( "%s: Discarding proximity event\n",
 				__func__);
 			continue;
 		}
-
+		/* 
+			the frm->abs is placed at DTS, chk: is touchChannel-ID beyond the limit?
+			usually we toast these points.
+		*/
 		if ((tch.abs[CY_TCH_T] < md->pdata->frmwrk->abs
 			[(CY_ABS_ID_OST * CY_NUM_ABS_SET) + CY_MIN_OST]) ||
 			(tch.abs[CY_TCH_T] > md->pdata->frmwrk->abs
@@ -132,10 +137,15 @@ static void cyttsp4_get_mt_touches(struct cyttsp4_mt_data *md, int num_cur_rec)
 			continue;
 		}
 
-		/* Process touch, transform as the platdata-attribute */
+		/* Process touch, axis transform as the platdata-attribute */
+		// usually it's located at cy,abs aroundside, OF-DTS flags=<> 
 		cyttsp4_mt_transform_coordinates(md, &tch);
 
 		/* use 0 based track id's */
+		/* 
+			let cur_chID sub the "defined min_chID"
+			often the lift-up report
+		*/
 		sig = md->pdata->frmwrk->abs
 			[(CY_ABS_ID_OST * CY_NUM_ABS_SET) + 0];
 		if (sig != CY_IGNORE_VALUE) {
@@ -153,6 +163,12 @@ static void cyttsp4_get_mt_touches(struct cyttsp4_mt_data *md, int num_cur_rec)
 		}
 
 		/* all devices: position and pressure fields */
+		/* 
+			for limiting the X/Y/Pressure grid-axis statics region/boundaries
+			cy,abs = <CY_ABS_X_OST, 
+					  CY_ABS_Y_OST,
+					  ,CY_ABS_W_OST>
+		*/
 		for (j = 0; j <= CY_ABS_W_OST ; j++) {
 			sig = md->pdata->frmwrk->abs[((CY_ABS_X_OST + j) *
 				CY_NUM_ABS_SET) + 0];
@@ -160,6 +176,8 @@ static void cyttsp4_get_mt_touches(struct cyttsp4_mt_data *md, int num_cur_rec)
 				input_report_abs(md->input, sig,
 					tch.abs[CY_TCH_X + j]);
 		}
+
+		// extended 3 channel, rared to see this.
 		if (IS_TTSP_VER_GE(si, 2, 3)) {
 			/*
 			 * TMA400 size and orientation fields:
