@@ -57,7 +57,7 @@ static void cyttsp4_lift_all(struct cyttsp4_mt_data *md)
 	}
 }
 
-static void cyttsp4_mt_process_touch(struct cyttsp4_mt_data *md,
+static void cyttsp4_mt_transform_coordinates(struct cyttsp4_mt_data *md,
 	struct cyttsp4_touch *touch)
 {
 	int tmp;
@@ -132,8 +132,8 @@ static void cyttsp4_get_mt_touches(struct cyttsp4_mt_data *md, int num_cur_rec)
 			continue;
 		}
 
-		/* Process touch */
-		cyttsp4_mt_process_touch(md, &tch);
+		/* Process touch, transform as the platdata-attribute */
+		cyttsp4_mt_transform_coordinates(md, &tch);
 
 		/* use 0 based track id's */
 		sig = md->pdata->frmwrk->abs
